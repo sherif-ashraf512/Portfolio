@@ -16,6 +16,14 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $email = env('ADMIN_EMAIL', 'admin@example.com');
+
+        // running the seeder again must never reset the owner's password
+        if (User::where('email', $email)->exists()) {
+            $this->command?->info("Admin account {$email} already exists: left untouched.");
+
+            return;
+        }
+
         $password = env('ADMIN_PASSWORD');
 
         if (! $password) {
@@ -23,10 +31,11 @@ class AdminUserSeeder extends Seeder
             $this->command?->warn("Generated admin password (shown once): {$password}");
         }
 
-        User::updateOrCreate(
-            ['email' => $email],
-            ['name' => env('ADMIN_NAME', 'Owner'), 'password' => $password],
-        );
+        User::create([
+            'email' => $email,
+            'name' => env('ADMIN_NAME', 'Owner'),
+            'password' => $password,
+        ]);
 
         $this->command?->info("Admin account ready: {$email}");
     }
