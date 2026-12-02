@@ -7,6 +7,7 @@ type Status = "idle" | "sending" | "ok" | "rate" | "error";
 type Errors = Partial<Record<"name" | "email" | "phone" | "message", Key>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_MESSAGE = 10;   // same minimum as the API
 const PHONE_RE = /^\+?[\d\s().-]{7,20}$/;   // loose on purpose: spaces, dashes and brackets are fine
 
 /* Contact form: validates in the browser, then POSTs to the Laravel API (/contact).
@@ -35,6 +36,8 @@ export function ContactForm() {
     else if (!EMAIL_RE.test(email)) next.email = "form_invalid_email";
     if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 8)) next.phone = "form_invalid_phone";
     if (!message) next.message = "form_required";
+    else if (message.length < MIN_MESSAGE) next.message = "form_msg_short";
+    else if (message.length > 5000) next.message = "form_msg_long";
     setErrors(next);
     if (Object.keys(next).length) {
       /* wait one tick so React has rendered aria-invalid before we look for it */
@@ -48,6 +51,19 @@ export function ContactForm() {
       setStatus("ok");
       form.reset();
     } catch (e) {
+      /* the API said which field is wrong: show it under that field, not a vague banner */
+      if (e instanceof ApiError && e.status === 422 && e.errors) {
+        const server: Errors = {};
+        if (e.errors.name) server.name = "form_required";
+        if (e.errors.email) server.email = "form_invalid_email";
+        if (e.errors.whatsapp) server.phone = "form_invalid_phone";
+        if (e.errors.message) server.message = message.length < MIN_MESSAGE ? "form_msg_short" : "form_msg_long";
+        if (Object.keys(server).length) {
+          setErrors(server); setStatus("idle");
+          setTimeout(() => form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(), 0);
+          return;
+        }
+      }
       setStatus(e instanceof ApiError && e.status === 429 ? "rate" : "error");
     }
   }
@@ -72,7 +88,7 @@ export function ContactForm() {
         {field("email", "form_email", (p) => <input {...p} type="email" autoComplete="email" dir="ltr" inputMode="email" />)}
       </div>
       {field("phone", "form_phone", (p) => <input {...p} type="tel" autoComplete="tel" dir="ltr" inputMode="tel" placeholder="+20 10 1234 5678" />, "form_phone_hint")}
-      {field("message", "form_msg", (p) => <textarea {...p} rows={5} />)}
+      {field("message", "form_msg", (p) => <textarea {...p} rows={5} minLength={MIN_MESSAGE} maxLength={5000} />, "form_msg_hint")}
 
       {/* honeypot */}
       <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

@@ -77,7 +77,7 @@ export function ProfilePanel({ user, onSaved }: { user: Profile; onSaved: (p: Pr
           <Field label={a("p_new")} hint={a("p_new_hint")} error={firstError(errors, "password")}>
             <PasswordInput name="password" autoComplete="new-password" minLength={10} required />
           </Field>
-          <Field label={a("p_confirm")}>
+          <Field label={a("p_confirm")} hint={a("p_confirm_hint")}>
             <PasswordInput name="password_confirmation" autoComplete="new-password" required />
           </Field>
         </div>

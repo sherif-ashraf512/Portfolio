@@ -121,6 +121,7 @@ const ar = {
   p_new: "الباسورد الجديد",
   p_new_hint: "10 حروف على الأقل، فيها حروف وأرقام.",
   p_confirm: "تأكيد الباسورد الجديد",
+  p_confirm_hint: "اكتب نفس الباسورد الجديد مرة تانية.",
   p_pw_done: "اتغيّر الباسورد. باقي الأجهزة اتسجّل خروجها.",
 };
 
@@ -246,6 +247,7 @@ const en: Record<AKey, string> = {
   p_new: "New password",
   p_new_hint: "At least 10 characters, with letters and numbers.",
   p_confirm: "Confirm new password",
+  p_confirm_hint: "Type the same new password again.",
   p_pw_done: "Password changed. Your other devices were signed out.",
 };
 
