@@ -1,0 +1,78 @@
+/* ==========================================================================
+   THEME FILE — the single source of truth for the whole visual identity.
+   Change the values here and the entire site follows. Nothing else in the
+   project hardcodes a color, a font or a radius.
+
+   Identity: "Blueprint Craft"
+     navy ink + oatmeal paper + a single copper accent (from the wardrobe
+     in the illustrations). Dark = the blueprint, Light = the drafting paper.
+   ========================================================================== */
+
+:root {
+  /* ---- type ---- */
+  --font-sans: "Cairo Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cairo Variable", ui-monospace, monospace;  /* Cairo catches Arabic glyphs mono lacks */
+
+  /* ---- shape & rhythm ---- */
+  /* Softened just enough to feel modern; the drawing details (lines, title block, logo, art) stay square. */
+  --radius: 2px;             /* tiny details: tags */
+  --radius-control: 6px;     /* buttons, inputs, chips */
+  --radius-card: 8px;        /* cards and sheets */
+  --radius-pill: 999px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --max: 1240px;
+  --header-h: 68px;
+
+  /* ---- motion ---- */
+  --ease-out: cubic-bezier(.16, .84, .24, 1);
+  --t-theme: .45s;
+
+  /* ---- grid (the blueprint paper) ---- */
+  --grid-minor: 24px;
+  --grid-major: 120px;
+}
+
+/* ---------- DARK : the blueprint ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:        #0f1b33;
+  --bg-2:      #14233f;
+  --surface:   #172846;
+  --ink:       #ede4d3;
+  --muted:     #9db0cf;
+  --line:      rgba(237, 228, 211, .16);
+  --line-strong: rgba(237, 228, 211, .42);
+  --grid-minor-c: rgba(237, 228, 211, .045);
+  --grid-major-c: rgba(237, 228, 211, .09);
+  --accent:    #e09a5b;      /* copper */
+  --accent-ink:#0f1b33;      /* text on top of accent */
+  --shadow:    0 30px 60px -30px rgba(0, 0, 0, .65);
+  --panel:     #172846;      /* framed art panels (cut-out illustrations sit on this) */
+  --panel-line: rgba(237, 228, 211, .10);
+  --panel-glow: rgba(224, 154, 91, .22);
+  --fig-glow:  radial-gradient(closest-side, rgba(224, 154, 91, .20), transparent 72%);
+  --fig-shadow: drop-shadow(0 22px 30px rgba(0, 0, 0, .45));
+}
+
+/* ---------- LIGHT : the drafting paper ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:        #f1eadb;
+  --bg-2:      #e9e0cc;
+  --surface:   #f8f3e7;
+  --ink:       #14213d;
+  --muted:     #4a5873;
+  --line:      rgba(20, 33, 61, .18);
+  --line-strong: rgba(20, 33, 61, .55);
+  --grid-minor-c: rgba(20, 33, 61, .06);
+  --grid-major-c: rgba(20, 33, 61, .12);
+  --accent:    #a9551a;
+  --accent-ink:#fbf6ea;
+  --shadow:    0 30px 50px -32px rgba(20, 33, 61, .35);
+  --panel:     #1b2a4a;      /* stays navy in light mode on purpose: the cream sweater needs contrast */
+  --panel-line: rgba(237, 228, 211, .10);
+  --panel-glow: rgba(224, 154, 91, .26);
+  --fig-glow:  radial-gradient(closest-side, rgba(169, 85, 26, .13), transparent 72%);
+  --fig-shadow: drop-shadow(0 18px 24px rgba(20, 33, 61, .30));
+}

@@ -1,0 +1,25 @@
+/* Custom select (see Select.tsx). Imported by the dashboard bundle only. */
+.ad-sel { position: relative; }
+.ad-sel__t { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 0 13px; font: inherit; font-size: .98rem; font-weight: 400; text-align: start; color: var(--ink);
+  background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--ad-r-sm); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.ad-sel__t:hover { border-color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.ad-sel__t:focus-visible, .ad-sel[data-open] .ad-sel__t { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ad-sel__t svg { flex: none; color: var(--muted); transition: transform .2s, color .2s; }
+.ad-sel[data-open] .ad-sel__t svg { transform: rotate(180deg); color: var(--accent); }
+.ad-sel__ph { color: var(--muted); }
+.ad-f[data-invalid] .ad-sel__t { border-color: #e5604d; }
+.ad-sel__req { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+
+.ad-sel__list { position: absolute; inset-inline-start: 0; top: calc(100% + 6px); z-index: 40; min-width: 100%; width: max-content; max-width: min(340px, 90vw); max-height: 264px; overflow-y: auto;
+  margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--ad-r);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55); animation: ad-pop .14s var(--ease-out); }
+.ad-sel__list[data-up] { top: auto; bottom: calc(100% + 6px); }
+.ad-sel__list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: .94rem; cursor: pointer; }
+.ad-sel__list li[data-active] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ad-sel__list li[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+
+.ad-sel[data-compact] { min-width: 132px; }
+.ad-sel[data-compact] .ad-sel__t { min-height: 36px; padding: 0 11px; font-size: .88rem; gap: 8px; }
+
+@keyframes ad-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .ad-sel__list { animation: none; } .ad-sel__t svg { transition: none; } }

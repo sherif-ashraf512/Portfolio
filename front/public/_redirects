@@ -1,0 +1,3 @@
+# Single-page app: /admin (and any unknown path) serves index.html
+/admin  /index.html  200
+/admin/*  /index.html  200

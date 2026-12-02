@@ -1,0 +1,27 @@
+# Cloudflare Pages / Netlify: security + caching headers
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Vite fingerprints every file it builds into /assets, so those can be cached for a year
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static images/icons (not fingerprinted): a week
+/*.png
+  Cache-Control: public, max-age=604800
+/og.jpg
+  Cache-Control: public, max-age=604800
+
+# Entry HTML must always be revalidated so new deploys show up
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/admin
+  X-Robots-Tag: noindex, nofollow
+
+# Illustrations in /img keep their file names: a month, then revalidate
+/img/*
+  Cache-Control: public, max-age=2592000

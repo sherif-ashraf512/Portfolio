@@ -1,0 +1,7 @@
+/* TEAM */
+Developer: Sherif Ashraf
+Role: Software Engineer
+
+/* SITE */
+Stack: React, TypeScript, Vite · Laravel
+Standards: HTML5, CSS3, WebP

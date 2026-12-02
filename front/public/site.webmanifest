@@ -1,0 +1,16 @@
+{
+  "name": "Sherif Ashraf — Software Engineer",
+  "short_name": "Sherif",
+  "description": "Portfolio of Sherif Ashraf, software engineer.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "theme_color": "#0f1b33",
+  "background_color": "#0f1b33",
+  "display": "standalone"
+}
