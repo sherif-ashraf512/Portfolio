@@ -4,6 +4,7 @@ import { Crosshair } from "./components/Crosshair";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Work } from "./components/Work";
+import { Solutions } from "./components/Solutions";
 import { About } from "./components/About";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
@@ -21,6 +22,7 @@ export default function App() {
         <main>
           <Hero />
           <Work />
+          <Solutions />
           <About />
           <Contact />
         </main>

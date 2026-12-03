@@ -5,6 +5,7 @@ import { usePrefs } from "../theme/prefs";
 const links = [
   { href: "#top", k: "nav_home" },
   { href: "#work", k: "nav_work" },
+  { href: "#solutions", k: "nav_solutions" },
   { href: "#about", k: "nav_about" },
   { href: "#contact", k: "nav_contact" },
 ] as const;
