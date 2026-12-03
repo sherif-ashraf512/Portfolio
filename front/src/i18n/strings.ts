@@ -16,7 +16,7 @@ const ar = {
   hero_kicker: "ورقة ٠١ — مهندس برمجيات",
   hero_l1: "بصمّم وببني الويب",
   hero_l2: "بدقّة مهندس.",
-  hero_sub: "مواقع وتطبيقات بـ Laravel، Vue، React، Next — كل تفصيلة مرسومة بالمسطرة ومتنفّذة بالكود.",
+  hero_sub: "مواقع وتطبيقات بـ Laravel، Vue، React، Next — كل تفصيلة مرسومة بالمسطرة ومتجرّبة قبل ما توصلك.",
   cta_work: "شوف الشغل",
   cta_talk: "احكيلي عن مشروعك",
 
@@ -39,9 +39,9 @@ const ar = {
 
   about_n: "٠٣",
   about_title: "اشتغل معايا",
-  about_lead: "مهندس برمجيات، بحب التفاصيل الصغيرة.",
+  about_lead: "مهندس برمجيات، بقسّم مشكلتك لتفاصيل وبقدملك حلول أقوى بأقل تكلفة.",
   about_p1: "بشتغل على الويب من الفكرة للنشر: التصميم والكود والسرعة، من غير قوالب جاهزة.",
-  about_p2: "مهندس برمجيات، شغلي الأساسي Laravel على الباك و Vue أو React على الواجهة، وبتعامل مع السيرفرات والنشر بنفسي (Docker و Nginx و CI/CD). ببني منتجات SaaS ومنصات متعددة البوابات وأنظمة تعليم ومدفوعات ومخزون، بخصائص لحظية زي الشات والإشعارات. بهتم بالأمان والصلاحيات والاختبارات الآلية قد ما بهتم بالشكل، عشان اللي بسلّمه يفضل شغال وسهل يكبر.",
+  about_p2: "مهندس برمجيات، شغلي الأساسي Laravel على الباك و Vue أو React على الواجهة، وبتعامل مع السيرفرات والنشر بنفسي (Docker و Nginx و CI/CD). ببني منتجات SaaS ومنصات متعددة البوابات وأنظمة تعليم ومدفوعات ومخزون، بخصائص لحظية زي الشات والإشعارات، وبقدّم حلول AI زي الـ RAG والمساعدين الأذكياء اللي بيجاوبوا من بيانات شغلك. بهتم بالأمان والصلاحيات والاختبارات الآلية قد ما بهتم بالشكل، عشان اللي بسلّمه يفضل شغال وسهل يكبر.",
   tag_mug: "Code · Drink · Repeat",
 
   contact_n: "٠٤",
@@ -96,7 +96,7 @@ const en: Dict = {
   hero_kicker: "SHEET 01 — SOFTWARE ENGINEER",
   hero_l1: "I design and build the web",
   hero_l2: "with an engineer's precision.",
-  hero_sub: "Websites and apps in Laravel, Vue, React and Next — every detail drawn to the ruler, then shipped in code.",
+  hero_sub: "Websites and apps in Laravel, Vue, React and Next — every detail drawn to the ruler, then tested before it reaches you.",
   cta_work: "See the work",
   cta_talk: "Tell me about your project",
 
@@ -119,9 +119,9 @@ const en: Dict = {
 
   about_n: "03",
   about_title: "Work with me",
-  about_lead: "A software engineer who sweats the small details.",
+  about_lead: "A software engineer who breaks your problem into details and delivers stronger solutions at lower cost.",
   about_p1: "I work on the web from idea to deploy: design, code and speed, no off-the-shelf templates.",
-  about_p2: "I'm a software engineer, mostly Laravel on the back end with Vue or React on the front, and I handle servers and deployment myself (Docker, Nginx, CI/CD). I build SaaS products, multi-portal platforms, and learning, payment and inventory systems, with real-time features like chat and notifications. I care about security, permissions and automated tests as much as how it looks, so what I hand over keeps working and is easy to grow.",
+  about_p2: "I'm a software engineer, mostly Laravel on the back end with Vue or React on the front, and I handle servers and deployment myself (Docker, Nginx, CI/CD). I build SaaS products, multi-portal platforms, and learning, payment and inventory systems, with real-time features like chat and notifications, and I deliver AI solutions such as RAG and smart assistants that answer from your own data. I care about security, permissions and automated tests as much as how it looks, so what I hand over keeps working and is easy to grow.",
   tag_mug: "Code · Drink · Repeat",
 
   contact_n: "04",
