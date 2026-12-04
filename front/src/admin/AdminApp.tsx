@@ -11,16 +11,18 @@ import { KindsPanel } from "./KindsPanel";
 import { MessagesPanel } from "./MessagesPanel";
 import { LinksPanel } from "./LinksPanel";
 import { ProfilePanel } from "./ProfilePanel";
+import { CvPanel } from "./CvPanel";
 import "./admin.css";
 import "./select.css";
 
-export type Page = "overview" | "projects" | "kinds" | "messages" | "links" | "profile";
+export type Page = "overview" | "projects" | "kinds" | "messages" | "links" | "cv" | "profile";
 const NAV: { id: Page; icon: IconName; label: AKey }[] = [
   { id: "overview", icon: "home", label: "nav_overview" },
   { id: "projects", icon: "folder", label: "nav_projects" },
   { id: "kinds", icon: "tag", label: "nav_kinds" },
   { id: "messages", icon: "mail", label: "nav_messages" },
   { id: "links", icon: "link", label: "nav_links" },
+  { id: "cv", icon: "file", label: "nav_cv" },
   { id: "profile", icon: "user", label: "nav_profile" },
 ];
 const isPage = (v: string): v is Page => NAV.some((n) => n.id === v);
@@ -142,6 +144,7 @@ function Shell({ user, onUser, onOut }: { user: Profile; onUser: (p: Profile) =>
           {page === "kinds" && <KindsPanel />}
           {page === "messages" && <MessagesPanel onChange={refresh} />}
           {page === "links" && <LinksPanel />}
+          {page === "cv" && <CvPanel />}
           {page === "profile" && <ProfilePanel user={user} onSaved={onUser} />}
         </main>
       </div>

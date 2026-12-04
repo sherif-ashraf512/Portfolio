@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 /* Tiny stroke icons (24x24). No icon library: a handful of paths is all the dashboard needs. */
 const paths: Record<string, ReactNode> = {
+  file: <><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v5h5M9 13h7M9 17h7" /></>,
   home: <><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></>,
   folder: <><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></>,
   tag: <><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.2" /></>,

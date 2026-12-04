@@ -2,10 +2,13 @@ import { m } from "motion/react";
 import { usePrefs } from "../theme/prefs";
 import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
+import { cvUrl } from "../lib/api";
+import { useSettings } from "../lib/useSettings";
 
 /* "Work with me" — the suit-and-laptop portrait (stand.webp). */
 export function About() {
   const { t } = usePrefs();
+  const hasCv = Boolean(useSettings()?.cv);
   return (
     <section className="sec" id="about">
       <div className="wrap about">
@@ -36,7 +39,15 @@ export function About() {
             <p className="lead">{t("about_lead")}</p>
             <p>{t("about_p1")}</p>
             <p>{t("about_p2")}</p>
-            <a className="btn btn--solid" href="#contact">{t("cta_talk")}</a>
+            <div className="about__acts">
+              <a className="btn btn--solid" href="#contact">{t("cta_talk")}</a>
+              {hasCv && (
+                <>
+                  <a className="btn" href={cvUrl()} target="_blank" rel="noopener">{t("cv_view")}</a>
+                  <a className="btn" href={cvUrl(true)}>{t("cv_download")}</a>
+                </>
+              )}
+            </div>
           </Reveal>
         </div>
       </div>

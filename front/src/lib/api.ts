@@ -136,7 +136,18 @@ export const deleteContact = (id: number) => request<void>(`/admin/contacts/${id
 
 /* ---- public settings: contact email, WhatsApp, social links ---- */
 export type Social = { platform: string; url: string };
-export type Settings = { email: string | null; whatsapp: string | null; socials: Social[] };
+export type Settings = { email: string | null; whatsapp: string | null; socials: Social[]; cv?: { size: number; updated_at: string } | null };
+
+/* ---- CV: public file + owner upload ---- */
+export const cvUrl = (download = false) => `${API_URL}/cv${download ? "?download=1" : ""}`;
+export type CvInfo = { name: string; size: number; updated_at: string };
+export const adminCv = () => request<{ data: CvInfo | null }>("/admin/cv", { auth: true }).then((r) => r.data);
+export const uploadCv = (file: File) => {
+  const form = new FormData();
+  form.append("cv", file);
+  return request<{ data: CvInfo }>("/admin/cv", { method: "POST", body: form, auth: true }).then((r) => r.data);
+};
+export const deleteCv = () => request<void>("/admin/cv", { method: "DELETE", auth: true });
 export const getSettings = (signal?: AbortSignal) => request<{ data: Settings }>("/settings", { signal }).then((r) => r.data);
 
 /* ---- owner: kinds ---- */

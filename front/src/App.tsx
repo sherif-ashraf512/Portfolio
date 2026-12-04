@@ -11,9 +11,9 @@ import { Footer } from "./components/Footer";
 
 const features = () => import("./motion-features").then((r) => r.default);
 
-export default function App() {
+export default function App({ initialLang }: { initialLang?: "ar" | "en" }) {
   return (
-    <PrefsProvider>
+    <PrefsProvider urlLang initialLang={initialLang}>
       {/* reducedMotion="user": people who ask the OS for less motion get none of the transforms */}
       <LazyMotion features={features}>
       <MotionConfig reducedMotion="user">

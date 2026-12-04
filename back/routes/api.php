@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\CvController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\SettingController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,9 @@ Route::prefix('v1')->group(function () {
         Route::get('projects/{slug}', [ProjectController::class, 'show']);
         Route::get('settings', [SettingController::class, 'show']);
     });
+
+    // a file, not JSON: it sets its own cache headers
+    Route::get('cv', [CvController::class, 'show'])->middleware('throttle:api');
 
     Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:contact');
 
@@ -49,6 +53,9 @@ Route::prefix('v1')->group(function () {
         Route::get('stats', Admin\StatsController::class);
         Route::get('settings', [Admin\SettingController::class, 'show']);
         Route::put('settings', [Admin\SettingController::class, 'update']);
+        Route::get('cv', [Admin\CvController::class, 'show']);
+        Route::post('cv', [Admin\CvController::class, 'store']);
+        Route::delete('cv', [Admin\CvController::class, 'destroy']);
         Route::put('profile', [Admin\ProfileController::class, 'update']);
     });
 });

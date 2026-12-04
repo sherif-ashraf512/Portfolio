@@ -19,7 +19,7 @@ class SettingsAndProfileApiTest extends TestCase
     {
         $this->getJson('/api/v1/settings')
             ->assertOk()
-            ->assertExactJson(['data' => ['email' => null, 'whatsapp' => null, 'socials' => []]]);
+            ->assertExactJson(['data' => ['email' => null, 'whatsapp' => null, 'socials' => [], 'cv' => null]]);
     }
 
     #[Test]

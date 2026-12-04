@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\CvFile;
 use App\Support\SiteSettings;
 use Illuminate\Http\JsonResponse;
 
@@ -10,8 +11,8 @@ use Illuminate\Http\JsonResponse;
 class SettingController extends Controller
 {
     /** GET /api/v1/settings */
-    public function show(SiteSettings $settings): JsonResponse
+    public function show(SiteSettings $settings, CvFile $cv): JsonResponse
     {
-        return response()->json(['data' => $settings->all()]);
+        return response()->json(['data' => [...$settings->all(), 'cv' => $cv->publicInfo()]]);
     }
 }

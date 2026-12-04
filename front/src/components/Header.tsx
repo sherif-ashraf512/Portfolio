@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { brand } from "../config/brand";
+import { cvUrl } from "../lib/api";
+import { useSettings } from "../lib/useSettings";
 import { usePrefs } from "../theme/prefs";
 
 const links = [
@@ -38,6 +40,7 @@ export function Header() {
   const { t, lang, themePref, toggleLang, toggleTheme } = usePrefs();
   const themeLabel = themePref === "system" ? t("theme_auto") : themePref === "light" ? t("theme_light") : t("theme_dark");
   const [open, setOpen] = useState(false);
+  const hasCv = Boolean(useSettings()?.cv);
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
@@ -63,12 +66,26 @@ export function Header() {
               {t(l.k)}
             </a>
           ))}
+          {hasCv && (
+            <a className="nav__cv mono" href={cvUrl()} target="_blank" rel="noopener" onClick={() => setOpen(false)}>CV ↗</a>
+          )}
         </nav>
 
         <div className="hd__tools">
-          <button className="tool mono" type="button" onClick={toggleLang} aria-label="Language">
+          {/* a real link, so search engines can reach the other language; a normal click switches in place */}
+          <a
+            className="tool mono"
+            href={lang === "ar" ? "/en" : "/"}
+            hrefLang={lang === "ar" ? "en" : "ar"}
+            aria-label="Language"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return; // "open in new tab" keeps working
+              e.preventDefault();
+              toggleLang();
+            }}
+          >
             {t("lang_btn")}
-          </button>
+          </a>
           <button
             className="tool"
             type="button"

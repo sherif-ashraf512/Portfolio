@@ -26,7 +26,16 @@ function read<T extends string>(key: string, allowed: readonly T[], fallback: T)
   return fallback;
 }
 
-const systemTheme = (): Theme => (window.matchMedia(DARK_MQ).matches ? "dark" : "light");
+/* "window" is missing while the page is pre-rendered at build time */
+const systemTheme = (): Theme => (typeof window !== "undefined" && window.matchMedia(DARK_MQ).matches ? "dark" : "light");
+
+/* the public site has one address per language */
+const LANG_PATH: Record<Lang, string> = { ar: "/", en: "/en" };
+const isEnPath = () => typeof window !== "undefined" && /^\/en\/?$/.test(window.location.pathname);
+
+function save(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch { /* ignore */ }
+}
 
 /* .switching enables the colour crossfade only while the theme is changing, never on first load */
 function flash() {
@@ -35,10 +44,12 @@ function flash() {
   window.setTimeout(() => el.classList.remove("switching"), 600);
 }
 
-export function PrefsProvider({ children }: { children: ReactNode }) {
+/** `urlLang`: the public site, where /en means English and switching language switches the address.
+    `initialLang`: only for the build-time render. */
+export function PrefsProvider({ children, urlLang = false, initialLang }: { children: ReactNode; urlLang?: boolean; initialLang?: Lang }) {
   const [themePref, setThemePref] = useState<ThemePref>(() => read<ThemePref>("theme", ["system", "dark", "light"], "system"));
   const [system, setSystem] = useState<Theme>(systemTheme);
-  const [lang, setLang] = useState<Lang>(() => read("lang", ["ar", "en"], "ar"));
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? (urlLang && isEnPath() ? "en" : read<Lang>("lang", ["ar", "en"], "ar")));
 
   const theme: Theme = themePref === "system" ? system : themePref;
 
@@ -62,19 +73,30 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     const el = document.documentElement;
     el.lang = lang;
     el.dir = lang === "ar" ? "rtl" : "ltr";
-    try { localStorage.setItem("lang", lang); } catch { /* ignore */ }
+
+    if (urlLang) {
+      const { pathname, search, hash, origin } = window.location;
+      if (/^\/(en\/?)?$/.test(pathname) && pathname !== LANG_PATH[lang]) window.history.replaceState(null, "", LANG_PATH[lang] + search + hash);
+      const site = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || origin;
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href", site + LANG_PATH[lang]);
+    }
 
     /* keep the tab title and the search/share description in the visitor's language */
     document.title = dict[lang].seo_title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", dict[lang].seo_desc);
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "ar" ? "ar_EG" : "en_US");
-  }, [lang]);
+  }, [lang, urlLang]);
 
   const toggleTheme = useCallback(() => {
     flash();
     setThemePref((v) => (v === "system" ? "light" : v === "light" ? "dark" : "system"));
   }, []);
-  const toggleLang = useCallback(() => setLang((v) => (v === "ar" ? "en" : "ar")), []);
+  /* only a deliberate switch is remembered: merely landing on /en from a search result is not a choice */
+  const toggleLang = useCallback(() => {
+    const next: Lang = lang === "ar" ? "en" : "ar";
+    save("lang", next);
+    setLang(next);
+  }, [lang]);
   const t = useCallback((k: Key) => dict[lang][k], [lang]);
 
   const value = useMemo(

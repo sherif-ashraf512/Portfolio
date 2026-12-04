@@ -84,11 +84,11 @@ export function ContactForm() {
     <form className="form" onSubmit={onSubmit} noValidate>
       <div className="form__bar mono" aria-hidden="true"><span>FORM · 04</span><span>MSG / 01</span></div>
       <div className="form__row">
-        {field("name", "form_name", (p) => <input {...p} type="text" autoComplete="name" />)}
-        {field("email", "form_email", (p) => <input {...p} type="email" autoComplete="email" dir="ltr" inputMode="email" />)}
+        {field("name", "form_name", (p) => <input {...p} type="text" autoComplete="name" required maxLength={120} />)}
+        {field("email", "form_email", (p) => <input {...p} type="email" autoComplete="email" dir="ltr" inputMode="email" required maxLength={190} />)}
       </div>
       {field("phone", "form_phone", (p) => <input {...p} type="tel" autoComplete="tel" dir="ltr" inputMode="tel" placeholder="+20 10 1234 5678" />, "form_phone_hint")}
-      {field("message", "form_msg", (p) => <textarea {...p} rows={5} minLength={MIN_MESSAGE} maxLength={5000} />, "form_msg_hint")}
+      {field("message", "form_msg", (p) => <textarea {...p} rows={5} required minLength={MIN_MESSAGE} maxLength={5000} />, "form_msg_hint")}
 
       {/* honeypot */}
       <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

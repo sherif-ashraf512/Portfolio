@@ -24,14 +24,15 @@ function seoFiles(siteUrl: string): Plugin {
         type: 'asset',
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>${siteUrl}/</loc>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${['/', '/en'].map((path) => `  <url>
+    <loc>${siteUrl}${path}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${siteUrl}/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/"/>
     <image:image><image:loc>${siteUrl}/og.jpg</image:loc></image:image>
-  </url>
+  </url>`).join('\n')}
 </urlset>
 `,
       })

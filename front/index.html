@@ -8,6 +8,9 @@
     <meta name="author" content="Sherif Ashraf" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="ar" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/en" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/" />
 
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0f1b33" media="(prefers-color-scheme: dark)" />
@@ -65,28 +68,12 @@
     />
 
     <!-- set theme + direction before first paint so there is no flash -->
-    <script>
-      (function () {
-        try {
-          var d = document.documentElement;
-          var th = localStorage.getItem("theme");
-          if (th !== "dark" && th !== "light") th = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-          d.dataset.theme = th;
-          var lg = localStorage.getItem("lang") === "en" ? "en" : "ar";
-          d.lang = lg;
-          d.dir = lg === "ar" ? "rtl" : "ltr";
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
+    <!-- without JavaScript the pre-rendered page must not stay hidden waiting for its entrance animation -->
+    <noscript><style>#root [style] { opacity: 1 !important; transform: none !important; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
-    <!-- visible to crawlers and no-JS visitors; replaced as soon as the app mounts -->
-    <noscript>
-      <h1>Sherif Ashraf — Software Engineer</h1>
-      <p>I design and build websites and apps in Laravel, Vue, React and Next. شريف أشرف — مهندس برمجيات.</p>
-      <p>Please enable JavaScript to see the portfolio.</p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
