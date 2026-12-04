@@ -5,6 +5,7 @@ import { useA } from "./strings";
 import { Icon } from "./icons";
 import { Field, PageHead, Switch, fieldErrors, firstError } from "./ui";
 import { Select } from "./Select";
+import { DiagramFields, UseCaseFields, appendCaseStudy, caseRows, checkRows, diagramRows } from "./CaseStudyFields";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -14,12 +15,14 @@ type Props = { project: AdminProject | null; kinds: Kind[]; goKinds: () => void;
    the server converts it to WebP (1600x1000, 960x600 + 640x400) before saving. */
 export function ProjectForm({ project, kinds, goKinds, onClose, onSaved }: Props) {
   const a = useA();
-  const { lang } = usePrefs();
+  const { lang, theme } = usePrefs();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [banner, setBanner] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [cases, setCases] = useState(() => caseRows(project));
+  const [diagrams, setDiagrams] = useState(() => diagramRows(project));
 
   useEffect(() => {
     if (!file) { setPreview(null); return; }
@@ -32,8 +35,24 @@ export function ProjectForm({ project, kinds, goKinds, onClose, onSaved }: Props
     e.preventDefault();
     setBanner(""); setErrors({});
     if (file && file.size > MAX_BYTES) { setErrors({ image: [a("img_big")] }); return; }
+    // the server takes about 10MB per save, all pictures together
+    const total = (file?.size ?? 0) + diagrams.reduce((sum, d) => sum + (d.upload?.size ?? 0), 0);
+    if (total > 9.5 * 1024 * 1024) { setBanner(a("save_big")); return; }
 
-    const d = new FormData(e.currentTarget);
+    const d = new FormData(e.currentTarget); // read now: the form event is gone after an await
+    setBusy(true);
+    try {
+      const checked = await checkRows(diagrams, theme);
+      if (checked.some((r) => r.problem)) {
+        setDiagrams(checked); setBanner(a("f_code_blocked")); setBusy(false);
+        requestAnimationFrame(() => document.querySelector(".ad-problem")?.scrollIntoView({ block: "center" }));
+        return;
+      }
+    } catch {
+      setBanner(a("f_code_load")); setBusy(false);
+      return;
+    }
+
     const body = new FormData();
     const text = (k: string) => String(d.get(k) ?? "").trim();
     body.append("title", text("title"));
@@ -47,8 +66,12 @@ export function ProjectForm({ project, kinds, goKinds, onClose, onSaved }: Props
     body.append("is_published", d.get("is_published") ? "1" : "0");
     if (d.get("remove_image")) body.append("remove_image", "1");
     if (file) body.append("image", file);
+    for (const k of ["role", "timeline", "challenge", "solution"]) {
+      body.append(`${k}[ar]`, text(`${k}_ar`));
+      body.append(`${k}[en]`, text(`${k}_en`));
+    }
+    appendCaseStudy(body, cases, diagrams);
 
-    setBusy(true);
     try {
       await saveProject(body, project?.slug);
       onSaved();
@@ -119,6 +142,31 @@ export function ProjectForm({ project, kinds, goKinds, onClose, onSaved }: Props
           </div>
           {err("image") && <em className="ad-err">{err("image")}</em>}
         </div>
+
+        {(["role", "timeline"] as const).map((k) => (
+          <div className="ad-2" key={k}>
+            <Field label={a(`f_${k}_ar`)} error={err(`${k}.ar`, k)}>
+              <input name={`${k}_ar`} maxLength={120} placeholder={a("f_role_hint")} defaultValue={project?.[k]?.ar ?? ""} />
+            </Field>
+            <Field label={a(`f_${k}_en`)} error={err(`${k}.en`)}>
+              <input name={`${k}_en`} dir="ltr" maxLength={120} defaultValue={project?.[k]?.en ?? ""} />
+            </Field>
+          </div>
+        ))}
+
+        {(["challenge", "solution"] as const).map((k) => (
+          <div className="ad-2" key={k}>
+            <Field label={a(`f_${k}_ar`)} error={err(`${k}.ar`, k)}>
+              <textarea name={`${k}_ar`} rows={4} maxLength={3000} defaultValue={project?.[k]?.ar ?? ""} />
+            </Field>
+            <Field label={a(`f_${k}_en`)} error={err(`${k}.en`)}>
+              <textarea name={`${k}_en`} rows={4} dir="ltr" maxLength={3000} defaultValue={project?.[k]?.en ?? ""} />
+            </Field>
+          </div>
+        ))}
+
+        <UseCaseFields rows={cases} set={setCases} errors={errors} />
+        <DiagramFields rows={diagrams} set={setDiagrams} errors={errors} />
 
         <div className="ad-2">
           <div className="ad-stack">

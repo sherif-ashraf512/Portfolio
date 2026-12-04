@@ -29,10 +29,12 @@ class ProjectResource extends JsonResource
             'image_sm' => $this->imageUrl(small: true), // 640x400 WebP
             'is_featured' => $this->is_featured,
             'client' => $this->client,
-            'role' => $this->role,
-            'timeline' => $this->timeline,
+            'role' => $this->role,         // {ar, en} | null
+            'timeline' => $this->timeline, // {ar, en} | null
             'challenge' => $this->challenge, // {ar, en} | null
             'solution' => $this->solution,   // {ar, en} | null
+            'use_cases' => $this->use_cases ?? [], // [{actor: {ar,en}, items: {ar: [], en: []}}]
+            'diagrams' => $this->publicDiagrams(), // [{title: {ar,en}, code, image, width, height}]
         ];
     }
 }

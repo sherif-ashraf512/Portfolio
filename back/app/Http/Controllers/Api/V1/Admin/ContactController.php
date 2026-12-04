@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Actions\Contacts\UpdateContactStatusAction;
 use App\Enums\ContactStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateContactRequest;
@@ -30,11 +31,9 @@ class ContactController extends Controller
     }
 
     /** PATCH /admin/contacts/{id}  { "status": "read" } */
-    public function update(UpdateContactRequest $request, Contact $contact): ContactResource
+    public function update(UpdateContactRequest $request, Contact $contact, UpdateContactStatusAction $update): ContactResource
     {
-        $contact->update($request->validated());
-
-        return new ContactResource($contact);
+        return new ContactResource($update->execute($contact, ContactStatus::from($request->validated('status'))));
     }
 
     public function destroy(Contact $contact): Response

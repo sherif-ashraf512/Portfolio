@@ -14,6 +14,12 @@ class AdminProjectResource extends ProjectResource
             'id' => $this->id,
             ...parent::toArray($request),
             'kind_id' => $this->kind_id,
+            // the stored path travels with each diagram, so saving can keep its picture
+            'diagrams' => array_map(
+                fn (array $public, array $stored) => $public + ['file' => $stored['image'] ?? null],
+                $this->publicDiagrams(),
+                $this->diagrams ?? [],
+            ),
             'is_published' => $this->is_published,
             'sort_order' => $this->sort_order,
             'created_at' => $this->created_at,

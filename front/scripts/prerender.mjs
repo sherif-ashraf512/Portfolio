@@ -2,6 +2,7 @@
      dist/index.html     the Arabic page, pre-rendered
      dist/en/index.html  the English page, pre-rendered
      dist/app.html       the empty, never-indexed shell used by /admin
+     dist/project.html   the empty shell Laravel fills for /projects/{slug}
    Projects are fetched from the live API when it is reachable; if it isn't, the build still succeeds. */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { loadEnv } from "vite";
@@ -59,6 +60,9 @@ function page(lang) {
 let shell = meta(template, "robots", "noindex, nofollow");
 shell = shell.replace(/\s*<link rel="(?:canonical|alternate)"[^>]*>/g, "");
 writeFileSync("dist/app.html", shell);
+
+// no preload of the home portrait on project pages
+writeFileSync("dist/project.html", template.replace(/\s*(?:<!-- performance[^>]*-->\s*)?<link\s+rel="preload"[\s\S]*?\/>/, ""));
 
 mkdirSync("dist/en", { recursive: true });
 writeFileSync("dist/index.html", page("ar"));

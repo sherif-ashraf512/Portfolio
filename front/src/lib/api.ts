@@ -35,7 +35,19 @@ export type AdminProjectRow = {
   sort_order: number;
 };
 
-export type AdminProject = Project & {
+export type UseCase = { actor: Bilingual; items: { ar: string[]; en: string[] } };
+export type Diagram = { title: Bilingual; code: string | null; image: string | null; width: number | null; height: number | null; file?: string | null };
+/** One project with its case study (GET /projects/{slug}). */
+export type ProjectDetail = Project & {
+  role: Bilingual | null;
+  timeline: Bilingual | null;
+  challenge: Bilingual | null;
+  solution: Bilingual | null;
+  use_cases: UseCase[];
+  diagrams: Diagram[];
+};
+
+export type AdminProject = ProjectDetail & {
   id: number;
   kind_id: number;
   is_published: boolean;
@@ -49,6 +61,7 @@ export type Contact = {
   email: string;
   whatsapp: string | null;
   message: string;
+  read_notified_at: string | null;
   status: ContactStatus;
   locale: string | null;
   created_at: string;
@@ -108,6 +121,9 @@ async function request<T>(path: string, { method = "GET", body, auth, signal, la
 /** One page of published projects. The server's default page size applies (PORTFOLIO_PUBLIC_PER_PAGE). */
 export const listProjectsPage = (page: number, signal?: AbortSignal) =>
   request<Page<Project>>(`/projects?page=${page}`, { signal });
+
+export const getProject = (slug: string, signal?: AbortSignal) =>
+  request<{ data: ProjectDetail }>(`/projects/${encodeURIComponent(slug)}`, { signal }).then((r) => r.data);
 
 export const sendContact = (data: { name: string; email: string; whatsapp: string; message: string }, lang: string) =>
   request<{ message: string }>("/contact", { method: "POST", body: data, lang });

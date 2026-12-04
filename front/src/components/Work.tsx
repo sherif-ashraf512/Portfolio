@@ -3,8 +3,10 @@ import { AnimatePresence, m } from "motion/react";
 import { IMG_FULL, IMG_MD, IMG_SM, type Project } from "../lib/api";
 import { useProjects } from "../lib/useProjects";
 import { usePrefs } from "../theme/prefs";
+import { projectPath } from "../lib/route";
 import { SectionHead } from "./SectionHead";
 import { ProjectDesc } from "./ProjectDesc";
+import { ProjectTags } from "./ProjectTags";
 
 const PAGE = 6; // how many cards show before "show more"
 
@@ -20,11 +22,12 @@ export function Work() {
   const grid = useRef<HTMLUListElement>(null);
   const [cols, setCols] = useState(3);
 
-  // how many columns the grid really has right now (it is auto-fill, so it depends on the width)
+  // how many columns the grid really has right now
   useLayoutEffect(() => {
     const el = grid.current;
     if (!el) return;
-    const measure = () => setCols(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(" ").length));
+    // slivers don't count: a card spanning two columns can leave a near-zero implicit one behind
+    const measure = () => setCols(getComputedStyle(el).gridTemplateColumns.split(" ").filter((w) => parseFloat(w) > 100).length || 1);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -41,16 +44,21 @@ export function Work() {
   const filtered = kind === "all" ? projects : projects.filter((p) => p.kind.key === kind);
   const visible = filtered.slice(0, shown);
   const rest = filtered.length - visible.length;
-  /* A featured card spans two columns. Walk the grid in order and only widen one when it fits in what is left
-     of its row (and the card before it isn't wide too), so the grid never has holes and the order never changes. */
+  /* A featured card spans two columns. Walk the cards in order and only widen one when two places are free in its row. */
   const wide = new Set<string>();
+  const rowOf = new Map<string, number>();
+  const tallRows = new Set<number>(); // rows holding a wide card are taller than a normal row
   let pos = 0;
   visible.forEach((p, i) => {
     const fits = cols >= 2 && pos % cols <= cols - 2 && !(i > 0 && wide.has(visible[i - 1].slug));
     const span = p.is_featured && fits ? 2 : 1;
-    if (span === 2) wide.add(p.slug);
+    const row = Math.floor(pos / cols);
+    rowOf.set(p.slug, row);
+    if (span === 2) { wide.add(p.slug); tallRows.add(row); }
     pos += span;
   });
+  /* the normal cards beside a wide one: their picture box is as tall as the wide one's */
+  const fill = new Set(visible.filter((p) => !wide.has(p.slug) && tallRows.has(rowOf.get(p.slug)!)).map((p) => p.slug));
   const pad = (n: number) => String(n).padStart(2, "0");
 
   const pick = (k: string) => { setKind(k); setShown(PAGE); };
@@ -94,6 +102,8 @@ export function Work() {
                 layout
                 className="card"
                 data-wide={wide.has(p.slug) || undefined}
+                data-fill={fill.has(p.slug) || undefined}
+                data-frame={cols === 1 || undefined}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}
@@ -101,12 +111,14 @@ export function Work() {
                 transition={{ duration: 0.6, ease: [0.16, 0.84, 0.24, 1] }}
               >
                 <div className="card__shot">
+                  {/* the picture is shown whole over a blurred copy of itself */}
+                  {p.image && <img className="card__back" src={p.image_sm ?? p.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
                   {p.image ? (
                     <img
                       src={p.image}
                       srcSet={[`${p.image_sm ?? p.image} ${IMG_SM.w}w`, p.image_md && `${p.image_md} ${IMG_MD.w}w`, `${p.image} ${IMG_FULL.w}w`].filter(Boolean).join(", ")}
-                      // tell the browser how wide the picture really is: one column (<=900px) = full width, otherwise a wide card is ~2 columns
-                      sizes={wide.has(p.slug) ? "(max-width: 900px) 100vw, 780px" : "(max-width: 900px) 100vw, 420px"}
+                      // how wide the picture is drawn: full width on one column (<=900px); a wide card draws it about 560px wide
+                      sizes={wide.has(p.slug) ? "(max-width: 900px) 100vw, 560px" : "(max-width: 900px) 100vw, 420px"}
                       width={IMG_FULL.w}
                       height={IMG_FULL.h}
                       alt={`${p.title} — ${p.kind[lang]}`}
@@ -119,14 +131,12 @@ export function Work() {
                 <div className="card__body">
                   <p className="card__kind mono">{p.kind[lang]}</p>
                   <h3 className="card__name">
-                    <a className="card__link" href={p.url ?? `#work`} {...(p.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    <a className="card__link" href={projectPath(p.slug, lang)}>
                       {p.title}<span className="sr"> — {t("view_project")}</span>
                     </a>
                   </h3>
                   <ProjectDesc text={p.summary[lang]} />
-                  <ul className="tags">
-                    {p.stack.map((s) => <li key={s} className="mono">{s}</li>)}
-                  </ul>
+                  <ProjectTags items={p.stack} />
                 </div>
                 <span className="card__go" aria-hidden="true">↗</span>
               </m.li>

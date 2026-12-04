@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Contact;
+use App\Notifications\ContactReceived;
 use App\Notifications\NewContactMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -83,12 +84,74 @@ class ContactApiTest extends TestCase
     }
 
     #[Test]
-    public function the_whatsapp_number_is_optional(): void
+    public function the_visitor_gets_one_confirmation_per_hour(): void
     {
         Notification::fake();
+        config(['portfolio.owner_email' => 'owner@example.com']);
 
-        $this->postJson('/api/v1/contact', $this->payload(['whatsapp' => '']))->assertCreated();
-        $this->assertDatabaseHas('contacts', ['email' => 'ali@example.com', 'whatsapp' => null]);
+        $this->postJson('/api/v1/contact', $this->payload(), ['Accept-Language' => 'ar'])->assertCreated();
+        $this->postJson('/api/v1/contact', $this->payload(['email' => 'ALI@example.com']))->assertCreated();
+
+        Notification::assertSentOnDemandTimes(ContactReceived::class, 1);
+        Notification::assertSentOnDemandTimes(NewContactMessage::class, 2);
+        Notification::assertSentOnDemand(
+            ContactReceived::class,
+            fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'ali@example.com',
+        );
+    }
+
+    #[Test]
+    public function the_confirmation_can_be_switched_off(): void
+    {
+        Notification::fake();
+        config(['portfolio.auto_reply' => false]);
+
+        $this->postJson('/api/v1/contact', $this->payload())->assertCreated();
+
+        Notification::assertSentOnDemandTimes(ContactReceived::class, 0);
+    }
+
+    #[Test]
+    public function both_emails_carry_the_logo_and_the_confirmation_repeats_nothing_typed(): void
+    {
+        config(['mail.default' => 'array', 'queue.default' => 'sync', 'portfolio.owner_email' => 'owner@example.com']);
+
+        $this->postJson('/api/v1/contact', $this->payload(['name' => 'Win at www.spam.test', 'message' => 'Buy cheap things now please']), ['Accept-Language' => 'en'])
+            ->assertCreated();
+
+        $sent = app('mailer')->getSymfonyTransport()->messages();
+        $this->assertCount(2, $sent);
+        foreach ($sent as $mail) {
+            $email = $mail->getOriginalMessage();
+            $this->assertCount(1, $email->getAttachments());
+            $this->assertStringContainsString('src="cid:', $email->getHtmlBody());
+        }
+
+        $confirmation = $sent[1]->getOriginalMessage();
+        $this->assertSame('ali@example.com', $confirmation->getTo()[0]->getAddress());
+        $this->assertStringContainsString('I got your message', $confirmation->getSubject());
+        $everything = $confirmation->getHtmlBody().$confirmation->getTextBody();
+        $this->assertStringNotContainsString('spam.test', $everything);
+        $this->assertStringNotContainsString('cheap things', $everything);
+    }
+
+    #[Test]
+    public function every_field_is_required_and_the_message_needs_ten_characters(): void
+    {
+        $this->postJson('/api/v1/contact', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name', 'email', 'whatsapp', 'message']);
+
+        $this->postJson('/api/v1/contact', $this->payload(['whatsapp' => '  ', 'message' => '123456789']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['whatsapp', 'message']);
+
+        $this->postJson('/api/v1/contact', $this->payload(['whatsapp' => '+-- ( ) 12', 'message' => '1234567890']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['whatsapp'])
+            ->assertJsonMissingValidationErrors(['message']);
+
+        $this->assertDatabaseCount('contacts', 0);
     }
 
     #[Test]

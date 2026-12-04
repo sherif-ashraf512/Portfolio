@@ -21,6 +21,7 @@ class ContactResource extends JsonResource
             'whatsapp' => $this->whatsapp,
             'message' => $this->message,
             'status' => $this->status,
+            'read_notified_at' => $this->read_notified_at,
             'locale' => $this->locale,
             'created_at' => $this->created_at,
         ];

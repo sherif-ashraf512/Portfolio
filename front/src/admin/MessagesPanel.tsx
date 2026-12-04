@@ -73,6 +73,8 @@ export function MessagesPanel({ onChange }: { onChange: () => void }) {
               <small className="ad-muted ad-msg__time">{when(c.created_at)}</small>
             </div>
             <p className="ad-msg__body">{c.message}</p>
+            {c.read_notified_at && <small className="ad-muted">✓ {a("read_told")} · {when(c.read_notified_at)}</small>}
+            {c.status === "new" && <small className="ad-muted">{a("read_will_tell")}</small>}
             <div className="ad-row ad-row--wrap">
               <span className="ad-links" dir="ltr">
                 <a className="ad-btn" href={`mailto:${c.email}`}><Icon name="mail" /> Email</a>

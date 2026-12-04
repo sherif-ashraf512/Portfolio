@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer className="ft">
       <div className="wrap ft__in">
-        <span className="mono">{brand.drawingNo} · REV {String(brand.year).slice(2)}</span>
+        <span className="ft__open"><i aria-hidden="true" />{t("open_for_work")}</span>
         <span>© {brand.year} {brand.name[lang]} — {t("footer_rights")}</span>
       </div>
     </footer>

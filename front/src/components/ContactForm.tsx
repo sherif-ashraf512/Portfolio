@@ -34,7 +34,8 @@ export function ContactForm() {
     if (!name) next.name = "form_required";
     if (!email) next.email = "form_required";
     else if (!EMAIL_RE.test(email)) next.email = "form_invalid_email";
-    if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 8)) next.phone = "form_invalid_phone";
+    if (!phone) next.phone = "form_required";
+    else if (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 8) next.phone = "form_invalid_phone";
     if (!message) next.message = "form_required";
     else if (message.length < MIN_MESSAGE) next.message = "form_msg_short";
     else if (message.length > 5000) next.message = "form_msg_long";
@@ -87,7 +88,7 @@ export function ContactForm() {
         {field("name", "form_name", (p) => <input {...p} type="text" autoComplete="name" required maxLength={120} />)}
         {field("email", "form_email", (p) => <input {...p} type="email" autoComplete="email" dir="ltr" inputMode="email" required maxLength={190} />)}
       </div>
-      {field("phone", "form_phone", (p) => <input {...p} type="tel" autoComplete="tel" dir="ltr" inputMode="tel" placeholder="+20 10 1234 5678" />, "form_phone_hint")}
+      {field("phone", "form_phone", (p) => <input {...p} type="tel" autoComplete="tel" dir="ltr" inputMode="tel" placeholder="+20 10 1234 5678" required />, "form_phone_hint")}
       {field("message", "form_msg", (p) => <textarea {...p} rows={5} required minLength={MIN_MESSAGE} maxLength={5000} />, "form_msg_hint")}
 
       {/* honeypot */}

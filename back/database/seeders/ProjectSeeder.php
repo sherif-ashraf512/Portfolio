@@ -30,7 +30,7 @@ class ProjectSeeder extends Seeder
                     'en' => 'An Arabic-first programming education platform for high-school students: sequential courses, securely graded exams, portals for admins, teachers, students and guardians, online payments and live chat.',
                 ],
                 'stack' => ['Laravel', 'React', 'TypeScript', 'Paymob', 'WebSockets'],
-                'role' => 'Backend Developer',
+                'role' => ['ar' => 'Backend Developer', 'en' => 'Backend Developer'],
                 'is_featured' => true,
             ],
             [
@@ -42,7 +42,7 @@ class ProjectSeeder extends Seeder
                     'en' => 'A multi-portal ERP for a window and door manufacturer: staff dashboard, distributor portal, client app and factory kiosks, with per-square-meter pricing, accounting, inventory and a manufacturing workflow.',
                 ],
                 'stack' => ['Laravel', 'Next.js', 'Sanctum', 'Spatie Permission', 'PHPUnit'],
-                'role' => 'Backend Developer',
+                'role' => ['ar' => 'Backend Developer', 'en' => 'Backend Developer'],
                 'is_featured' => true,
             ],
             [

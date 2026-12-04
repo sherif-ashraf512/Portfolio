@@ -1,6 +1,7 @@
 import { m } from "motion/react";
 import { usePrefs } from "../theme/prefs";
-import { TitleBlock } from "./TitleBlock";
+import { cvUrl } from "../lib/api";
+import { useSettings } from "../lib/useSettings";
 
 const draw = (delay: number, dur = 1.2) => ({
   initial: { pathLength: 0, opacity: 0 },
@@ -16,7 +17,7 @@ const fade = (delay: number) => ({
 /* Dimension lines that draw themselves around the portrait (viewBox matches the 3:4 art). */
 function Dimensions() {
   return (
-    <svg className="dims" viewBox="0 0 100 133.33" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="0.35" strokeLinecap="round">
+    <svg className="dims" direction="ltr" viewBox="0 0 100 133.33" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="0.35" strokeLinecap="round">
       {/* vertical dimension (elevation) */}
       <m.path d="M5 7 V127" {...draw(1.0)} />
       <m.path d="M3 7 H7 M3 127 H7" {...draw(1.6, 0.5)} />
@@ -41,6 +42,7 @@ function Dimensions() {
 
 export function Hero() {
   const { t } = usePrefs();
+  const hasCv = Boolean(useSettings()?.cv);
   return (
     <section className="hero" id="top">
       <div className="wrap hero__grid">
@@ -57,8 +59,9 @@ export function Hero() {
           </m.p>
 
           <m.div className="hero__cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1.1, ease: [0.16, 0.84, 0.24, 1] }}>
-            <a className="btn btn--solid" href="#work">{t("cta_work")}</a>
-            <a className="btn btn--ghost" href="#contact">{t("cta_talk")}</a>
+            <a className="btn btn--solid" href="#contact">{t("cta_talk")}</a>
+            {/* only once a CV has been uploaded: never a button that leads nowhere */}
+            {hasCv && <a className="btn btn--ghost" href={cvUrl()} target="_blank" rel="noopener">{t("cv_view")}</a>}
           </m.div>
         </div>
 
@@ -83,10 +86,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-
-      <m.div className="wrap hero__tb" {...fade(2.2)}>
-        <TitleBlock />
-      </m.div>
     </section>
   );
 }

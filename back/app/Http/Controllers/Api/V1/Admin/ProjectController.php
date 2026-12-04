@@ -42,6 +42,7 @@ class ProjectController extends Controller
         $project = $save->execute(
             $request->validated(),
             $request->file('image'),
+            diagramImages: $request->file('diagram_images', []),
         );
 
         return (new AdminProjectResource($project))->response()->setStatusCode(201);
@@ -58,6 +59,7 @@ class ProjectController extends Controller
             $request->file('image'),
             $request->boolean('remove_image'),
             $project,
+            $request->file('diagram_images', []),
         ));
     }
 

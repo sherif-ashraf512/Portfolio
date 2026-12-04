@@ -26,6 +26,12 @@ class ProjectImages
 
     public const SMALL = [640, 400];
 
+    /** The picture link previews show (JPEG: every platform reads it). */
+    public const OG = [1200, 750];
+
+    /** A diagram keeps its own shape; only its width is capped. */
+    private const DIAGRAM_WIDTH = 2000;
+
     private const QUALITY = 80;
 
     /** @return string the stored path of the main image */
@@ -47,6 +53,68 @@ class ProjectImages
         return "{$id}.webp";
     }
 
+    /**
+     * A diagram picture: never cropped.
+     *
+     * @return array{image: string, width: int, height: int}
+     */
+    public function storeDiagram(UploadedFile $file): array
+    {
+        $source = $this->open($file);
+
+        try {
+            $w = min(imagesx($source), self::DIAGRAM_WIDTH);
+            $h = max(1, (int) round(imagesy($source) * $w / imagesx($source)));
+
+            $canvas = imagecreatetruecolor($w, $h);
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $w, $h, imagesx($source), imagesy($source));
+
+            ob_start();
+            imagewebp($canvas, null, 90); // text inside diagrams has to stay crisp
+            $path = 'diagrams/'.Str::uuid().'.webp';
+            Storage::disk('public')->put($path, (string) ob_get_clean());
+            imagedestroy($canvas);
+        } finally {
+            imagedestroy($source);
+        }
+
+        return ['image' => $path, 'width' => $w, 'height' => $h];
+    }
+
+    /** URL of the link-preview JPEG; made from the cover the first time it is asked for. */
+    public function ogUrl(string $path): ?string
+    {
+        $disk = Storage::disk('public');
+        $og = self::ogPath($path);
+
+        if (! $disk->exists($og)) {
+            $source = $disk->exists($path) ? @imagecreatefromstring((string) $disk->get($path)) : false;
+
+            if (! $source) {
+                return null;
+            }
+
+            [$w, $h] = self::OG;
+            $canvas = imagecreatetruecolor($w, $h);
+            imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $w, $h, imagesx($source), imagesy($source));
+            ob_start();
+            imagejpeg($canvas, null, 85);
+            $disk->put($og, (string) ob_get_clean());
+            imagedestroy($canvas);
+            imagedestroy($source);
+        }
+
+        return $disk->url($og);
+    }
+
+    public static function ogPath(string $path): string
+    {
+        return preg_replace('/\.webp$/', '', $path).'-og.jpg';
+    }
+
     /** Removes the main file and its smaller siblings. */
     public function delete(?string $path): void
     {
@@ -54,7 +122,7 @@ class ProjectImages
             return;
         }
 
-        Storage::disk('public')->delete([$path, self::mediumPath($path), self::smallPath($path)]);
+        Storage::disk('public')->delete([$path, self::mediumPath($path), self::smallPath($path), self::ogPath($path)]);
     }
 
     public static function mediumPath(string $path): string

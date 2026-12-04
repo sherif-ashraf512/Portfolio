@@ -37,6 +37,7 @@ class NewContactMessage extends Notification implements ShouldQueue
                     'brand' => config('portfolio.brand', config('app.name')),
                     'wa' => strlen($digits) >= 8 ? "https://wa.me/{$digits}" : null,
                     'admin' => $front ? "{$front}/admin#messages" : null,
+                    'site' => $front,
                 ],
             );
     }

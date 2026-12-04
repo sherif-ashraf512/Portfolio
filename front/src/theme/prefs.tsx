@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { dict, type Key, type Lang } from "../i18n/strings";
+import { isEnPath, isPublicPage, localizedPath, projectSlug } from "../lib/route";
 
 export type Theme = "dark" | "light";
 /** "system" = follow the device (and keep following it if the device changes) */
@@ -28,10 +29,6 @@ function read<T extends string>(key: string, allowed: readonly T[], fallback: T)
 
 /* "window" is missing while the page is pre-rendered at build time */
 const systemTheme = (): Theme => (typeof window !== "undefined" && window.matchMedia(DARK_MQ).matches ? "dark" : "light");
-
-/* the public site has one address per language */
-const LANG_PATH: Record<Lang, string> = { ar: "/", en: "/en" };
-const isEnPath = () => typeof window !== "undefined" && /^\/en\/?$/.test(window.location.pathname);
 
 function save(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* ignore */ }
@@ -74,16 +71,21 @@ export function PrefsProvider({ children, urlLang = false, initialLang }: { chil
     el.lang = lang;
     el.dir = lang === "ar" ? "rtl" : "ltr";
 
-    if (urlLang) {
+    /* every public page has one address per language */
+    if (urlLang && isPublicPage()) {
       const { pathname, search, hash, origin } = window.location;
-      if (/^\/(en\/?)?$/.test(pathname) && pathname !== LANG_PATH[lang]) window.history.replaceState(null, "", LANG_PATH[lang] + search + hash);
+      const target = localizedPath(lang);
+      if (pathname !== target) window.history.replaceState(null, "", target + search + hash);
       const site = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || origin;
-      document.querySelector('link[rel="canonical"]')?.setAttribute("href", site + LANG_PATH[lang]);
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href", site + target);
     }
 
-    /* keep the tab title and the search/share description in the visitor's language */
-    document.title = dict[lang].seo_title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", dict[lang].seo_desc);
+    /* keep the tab title and the search/share description in the visitor's language
+       (a project page writes its own) */
+    if (!urlLang || projectSlug() === null) {
+      document.title = dict[lang].seo_title;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", dict[lang].seo_desc);
+    }
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "ar" ? "ar_EG" : "en_US");
   }, [lang, urlLang]);
 

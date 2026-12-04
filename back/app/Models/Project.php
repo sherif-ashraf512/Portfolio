@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
-    'slug', 'title', 'kind_id', 'summary', 'challenge', 'solution', 'stack',
+    'slug', 'title', 'kind_id', 'summary', 'challenge', 'solution', 'use_cases', 'diagrams', 'stack',
     'client', 'role', 'timeline', 'url', 'image',
     'is_featured', 'is_published', 'sort_order',
 ])]
@@ -31,7 +31,7 @@ class Project extends Model
     }
 
     /**
-     * summary / challenge / solution are translatable: {"ar": "...", "en": "..."}.
+     * summary / challenge / solution / role / timeline are translatable: {"ar": "...", "en": "..."}.
      *
      * @return array<string, string>
      */
@@ -41,6 +41,10 @@ class Project extends Model
             'summary' => 'array',
             'challenge' => 'array',
             'solution' => 'array',
+            'role' => 'array',
+            'timeline' => 'array',
+            'use_cases' => 'array',
+            'diagrams' => 'array',
             'stack' => 'array',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
@@ -71,6 +75,22 @@ class Project extends Model
         $path = $this->image ? ProjectImages::mediumPath($this->image) : null;
 
         return $path && Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
+    }
+
+    /**
+     * Diagrams with picture addresses instead of storage paths.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function publicDiagrams(): array
+    {
+        return array_map(fn (array $d) => [
+            'title' => $d['title'],
+            'code' => $d['code'] ?? null,
+            'image' => ($d['image'] ?? null) ? Storage::disk('public')->url($d['image']) : null,
+            'width' => $d['width'] ?? null,
+            'height' => $d['height'] ?? null,
+        ], $this->diagrams ?? []);
     }
 
     public function imageUrl(bool $small = false): ?string

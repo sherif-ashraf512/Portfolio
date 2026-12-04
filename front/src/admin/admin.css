@@ -183,3 +183,15 @@ h1, h2 { line-height: 1.25; }
 [dir="rtl"] .ad-pager__b[data-dir="prev"] svg { rotate: -90deg; }
 [dir="rtl"] .ad-pager__b[data-dir="next"] svg { rotate: 90deg; }
 .ad-pager__b:disabled { opacity: .35; cursor: default; }
+
+/* case study editors */
+.ad-set { display: grid; gap: 12px; margin: 0; padding: 16px; min-width: 0; border: 1px solid var(--line); border-radius: var(--ad-r-sm); }
+.ad-set legend { padding-inline: 6px; font-weight: 800; }
+.ad-block { display: grid; gap: 12px; min-width: 0; padding: 14px; border-radius: var(--ad-r-sm); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.ad-block .ad-row { flex-wrap: wrap; align-items: center; }
+.ad-block__x { justify-self: start; }
+.ad-f textarea.ad-code { font-family: var(--font-mono); font-size: .82rem; }
+
+.ad-problem { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid #c2453d; border-radius: var(--radius-control); background: color-mix(in srgb, #c2453d 10%, transparent); font-size: .85rem; min-width: 0; }
+.ad-problem code, .ad-problem pre { margin: 0; overflow-x: auto; font-family: var(--font-mono); font-size: .75rem; text-align: left; }
+.ad-problem pre { color: var(--muted); }

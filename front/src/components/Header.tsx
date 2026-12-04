@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { brand } from "../config/brand";
 import { cvUrl } from "../lib/api";
+import { homePath, localizedPath, projectSlug } from "../lib/route";
 import { useSettings } from "../lib/useSettings";
 import { usePrefs } from "../theme/prefs";
 
@@ -41,6 +42,9 @@ export function Header() {
   const themeLabel = themePref === "system" ? t("theme_auto") : themePref === "light" ? t("theme_light") : t("theme_dark");
   const [open, setOpen] = useState(false);
   const hasCv = Boolean(useSettings()?.cv);
+  // away from the home page, the section links have to go back there first
+  const onProject = projectSlug() !== null;
+  const base = onProject ? homePath(lang) : "";
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export function Header() {
   return (
     <header className="hd" data-stuck={stuck || undefined}>
       <div className="hd__in">
-        <a className="logo" href="#top" aria-label={brand.name[lang]}>
+        <a className="logo" href={`${base}#top`} aria-label={brand.name[lang]}>
           <span className="logo__sq" aria-hidden="true">
             <img src="/apple-touch-icon.png" alt="" width={38} height={38} decoding="async" />
           </span>
@@ -62,7 +66,7 @@ export function Header() {
 
         <nav className="nav" data-open={open || undefined} aria-label="Primary">
           {links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
+            <a key={l.href} href={base + l.href} onClick={() => setOpen(false)}>
               {t(l.k)}
             </a>
           ))}
@@ -75,7 +79,7 @@ export function Header() {
           {/* a real link, so search engines can reach the other language; a normal click switches in place */}
           <a
             className="tool mono"
-            href={lang === "ar" ? "/en" : "/"}
+            href={localizedPath(lang === "ar" ? "en" : "ar")}
             hrefLang={lang === "ar" ? "en" : "ar"}
             aria-label="Language"
             onClick={(e) => {
